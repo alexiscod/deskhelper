@@ -1,0 +1,16 @@
+{
+  "name": "desk-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A desk dashboard for an old Android tablet, served from the PC over a USB cable.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "connect": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/connect.ps1",
+    "watch": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/connect.ps1 -Watch",
+    "shot": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/screenshot.ps1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

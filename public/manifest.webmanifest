@@ -1,0 +1,14 @@
+{
+  "name": "Desk Companion",
+  "short_name": "Desk",
+  "description": "Your PC's clock, calendar, and vitals on the tablet beside it.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0E1420",
+  "theme_color": "#0E1420",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

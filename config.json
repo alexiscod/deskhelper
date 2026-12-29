@@ -1,0 +1,25 @@
+{
+  "port": 8080,
+  "refresh": {
+    "systemMs": 4000,
+    "calendarMs": 60000
+  },
+  "calendar": {
+    "source": "sample",
+    "hoursAhead": 36
+  },
+  "sampleEvents": [
+    { "time": "09:30", "durationMin": 15, "title": "Daily stand-up", "location": "Teams" },
+    { "time": "11:00", "durationMin": 60, "title": "Design review", "location": "Room 4B" },
+    { "time": "15:00", "durationMin": 60, "title": "Sprint review", "location": "Room 4B" },
+    { "time": "16:30", "durationMin": 30, "title": "1:1 with Dana", "location": "Teams" },
+    { "time": "17:15", "durationMin": 45, "title": "Deploy window", "location": "" }
+  ],
+  "notifications": {
+    "source": "windows",
+    "max": 8,
+    "showBody": true,
+    "ignoreApps": ["Phone Link", "Security"]
+  },
+  "focusMinutes": 25
+}

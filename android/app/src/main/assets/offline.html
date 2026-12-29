@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waiting for the PC</title>
+  <style>
+    :root { --bg: #0E1420; --ink: #E8EEF5; --muted: #8EA0B5; --faint: #6F8196; --accent: #5C8EF5; --warn: #E8B04A; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font-family: Roboto, "Segoe UI", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      display: grid; grid-template-rows: 1fr auto; padding: 4vw 5vw 3vw;
+      -webkit-user-select: none; user-select: none;
+    }
+    .clock { font-size: 15vw; font-weight: 500; line-height: .95; letter-spacing: -0.03em; }
+    .date { font-size: 2.6vw; color: var(--muted); margin-top: 1.2vw; }
+    .wait { margin-top: 3.2vw; border-left: .5vw solid var(--warn); padding-left: 2.2vw; }
+    .wait .lbl { font-family: "Roboto Mono", monospace; font-size: 2vw; color: var(--warn); text-transform: uppercase; letter-spacing: .08em; }
+    .wait .ttl { font-size: 3.4vw; font-weight: 600; margin-top: .6vw; }
+    .wait .sub { font-size: 2.2vw; color: var(--muted); margin-top: .4vw; }
+    .foot { font-family: "Roboto Mono", monospace; font-size: 2vw; color: var(--faint); border-top: 1px solid #1E2838; padding-top: 1.8vw; }
+    .dot { display: inline-block; width: 1.4vw; height: 1.4vw; border-radius: 50%; background: var(--warn); margin-right: 1vw; vertical-align: middle; animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+    <div class="wait">
+      <div class="lbl">Not linked</div>
+      <div class="ttl">Waiting for the PC</div>
+      <div class="sub">Plug the USB cable in, or start Desk Companion on the PC. This screen reconnects by itself.</div>
+    </div>
+  </div>
+  <div class="foot"><span class="dot"></span>Looking for http://localhost:8080 · long-press the clock for Android settings</div>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+    function tick() {
+      const d = new Date();
+      document.getElementById('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      document.getElementById('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    tick(); setInterval(tick, 1000);
+
+    // The native side probes too; this is belt and braces.
+    setInterval(() => {
+      fetch('http://localhost:8080/api/status', { mode: 'no-cors', cache: 'no-store' })
+        .then(() => location.replace('http://localhost:8080/'))
+        .catch(() => {});
+    }, 4000);
+
+    let timer = null;
+    const clock = document.getElementById('clock');
+    clock.addEventListener('pointerdown', () => { timer = setTimeout(() => { if (window.Shell) window.Shell.openSettings(); }, 900); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((e) => clock.addEventListener(e, () => clearTimeout(timer)));
+  </script>
+</body>
+</html>

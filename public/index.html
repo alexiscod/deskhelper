@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E1420">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Desk Companion</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="screen">
+
+    <section class="left">
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date">Loading</div>
+
+      <div class="next" id="next" hidden>
+        <div class="next-label" id="next-label">Next</div>
+        <div class="next-title" id="next-title"></div>
+        <div class="next-sub" id="next-sub"></div>
+      </div>
+      <div class="next next-empty" id="next-empty">
+        <div class="next-label">Calendar</div>
+        <div class="next-title">Nothing else today</div>
+      </div>
+
+      <ol class="agenda" id="agenda"></ol>
+    </section>
+
+    <section class="right">
+      <div class="tiles compact">
+        <div class="tile" id="mic-tile">
+          <div class="tile-text">
+            <span class="k">Mic</span>
+            <span class="sub" id="mic-apps"></span>
+          </div>
+          <span class="v" id="mic">--</span>
+        </div>
+        <button class="tile focus" id="focus-tile" type="button" aria-label="Focus timer">
+          <div class="tile-text">
+            <span class="k">Focus</span>
+            <span class="sub" id="focus-hint">Tap to start</span>
+          </div>
+          <span class="v" id="focus">25:00</span>
+        </button>
+      </div>
+
+      <section class="feed" aria-label="Notifications">
+        <div class="feed-head">
+          <span class="k">Notifications</span>
+          <span class="feed-count" id="feed-count"></span>
+        </div>
+        <ul id="feed"></ul>
+        <div class="feed-empty" id="feed-empty">All clear</div>
+      </section>
+
+      <div class="deck" id="deck"></div>
+    </section>
+
+    <footer class="status">
+      <span><i class="dot" id="link-dot"></i><span id="link">Connecting</span></span>
+      <span id="source"></span>
+      <span id="battery"></span>
+    </footer>
+
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
