@@ -4,10 +4,12 @@
 // Microphone use and the Outlook calendar need Windows, so they shell out
 // to PowerShell.
 
+const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
 
 const SCRIPTS = path.join(__dirname);
+const { collectGraphCalendar } = require('./graph-calendar');
 
 function powershell(args, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
@@ -68,6 +70,46 @@ function sampleEvents(config) {
   });
 }
 
+// Hand-written plan for today, one item per line in tasks.txt. It is re-read
+// on every calendar refresh, so edits appear without restarting the server.
+//   09:30 Daily stand-up @ Teams          timed, 30 minutes by default
+//   10:00-11:30 Design review @ Room 4B   timed with an explicit end
+//   Send expense report                   untimed task, listed in the agenda
+
+function parseTasks(text, now = new Date()) {
+  const day = new Date(now);
+  day.setHours(0, 0, 0, 0);
+  const events = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const m = line.match(/^(\d{1,2}):(\d{2})(?:\s*-\s*(\d{1,2}):(\d{2}))?\s+(.+)$/);
+    const body = m ? m[5] : line;
+    const [title, ...locationParts] = body.split(/\s+@\s+/);
+    const location = locationParts.join(' @ ');
+    if (!m) {
+      events.push({ title, location, start: day.toISOString(), end: day.toISOString(), allDay: true });
+      continue;
+    }
+    const start = new Date(day);
+    start.setHours(Number(m[1]), Number(m[2]), 0, 0);
+    const end = new Date(day);
+    if (m[3]) end.setHours(Number(m[3]), Number(m[4]), 0, 0);
+    else end.setTime(start.getTime() + 30 * 60000);
+    events.push({ title, location, start: start.toISOString(), end: end.toISOString(), allDay: false });
+  }
+  return events.sort((a, b) => new Date(a.start) - new Date(b.start));
+}
+
+function collectTasks(config) {
+  const file = path.resolve(__dirname, '..', (config.calendar && config.calendar.tasksFile) || 'tasks.txt');
+  try {
+    return { source: 'tasks', events: parseTasks(fs.readFileSync(file, 'utf8')) };
+  } catch (err) {
+    return { source: 'tasks', events: [], error: `Cannot read ${file}` };
+  }
+}
+
 // True when the desktop Outlook app is running. Talking to Outlook through COM
 // would otherwise launch it, which hangs on a PC with no mail profile.
 function outlookRunning() {
@@ -85,6 +127,16 @@ async function collectCalendar(config) {
   const wanted = (config.calendar && config.calendar.source) || 'auto';
   if (wanted === 'sample') {
     return { source: 'sample', events: sampleEvents(config) };
+  }
+  if (wanted === 'tasks') {
+    return collectTasks(config);
+  }
+  if (wanted === 'graph') {
+    try {
+      return await collectGraphCalendar(config.calendar || {}, () => sampleEvents(config));
+    } catch (err) {
+      return { source: 'sample', events: sampleEvents(config), error: String(err.message || err) };
+    }
   }
   if (Date.now() < outlookBlockedUntil) {
     return { source: 'sample', events: sampleEvents(config), error: `Outlook paused after an error: ${lastOutlookError}` };
@@ -114,7 +166,6 @@ async function collectCalendar(config) {
 // while Windows writes, so it is copied first and the copy is opened read-only.
 // Needs Node 22.13 or newer for the built-in sqlite module.
 
-const fs = require('fs');
 const os = require('os');
 
 let sqlite = null;
@@ -237,4 +288,4 @@ async function runAction(name) {
   await powershell(['-Command', action.ps], 8000);
 }
 
-module.exports = { collectMic, collectCalendar, collectNotifications, listActions, runAction };
+module.exports = { collectMic, collectCalendar, collectNotifications, listActions, runAction, parseTasks };

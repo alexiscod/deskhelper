@@ -1,11 +1,11 @@
 {
-  "port": 8080,
+  "port": 8081,
   "refresh": {
     "systemMs": 4000,
     "calendarMs": 60000
   },
   "calendar": {
-    "source": "sample",
+    "source": "tasks",
     "hoursAhead": 36
   },
   "sampleEvents": [

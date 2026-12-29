@@ -29,7 +29,7 @@ import java.net.URL;
  */
 public class MainActivity extends Activity {
 
-    static final String PAGE_URL = "http://localhost:8080/";
+    static final String PAGE_URL = "http://localhost:8081/";
     static final String OFFLINE_URL = "file:///android_asset/offline.html";
     static final long PROBE_MS = 4000;
 

@@ -12,7 +12,11 @@ let state = { status: null, lastOk: 0, focusMinutes: 25 };
 // ---- Clock -----------------------------------------------------------------
 
 const pad = (n) => String(n).padStart(2, '0');
-const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+// 12-hour clock with am/pm, e.g. 2:05 pm.
+const hhmm = (d) => {
+  const h = d.getHours() % 12 || 12;
+  return `${h}:${pad(d.getMinutes())} ${d.getHours() < 12 ? 'am' : 'pm'}`;
+};
 
 function tickClock() {
   const now = new Date();
@@ -36,10 +40,11 @@ function relative(mins) {
 
 function renderCalendar() {
   const cal = state.status && state.status.calendar;
-  const events = (cal && cal.events ? cal.events : [])
-    .filter((e) => !e.allDay)
+  const all = (cal && cal.events ? cal.events : [])
     .map((e) => ({ ...e, startDate: new Date(e.start), endDate: new Date(e.end) }))
     .sort((a, b) => a.startDate - b.startDate);
+  const events = all.filter((e) => !e.allDay);
+  const tasks = all.filter((e) => e.allDay);
 
   const now = Date.now();
   const upcoming = events.filter((e) => e.endDate > now);
@@ -60,31 +65,37 @@ function renderCalendar() {
     $('next-empty').hidden = false;
   }
 
-  // Agenda: today's events, with the ones already over dimmed.
+  // Agenda: today's timed events with the ones already over dimmed, then
+  // untimed tasks from the tasks file.
   const todayEnd = new Date();
   todayEnd.setHours(23, 59, 59, 999);
   const agenda = events.filter((e) => e.startDate <= todayEnd).slice(-8);
   const list = $('agenda');
   list.innerHTML = '';
-  for (const e of agenda) {
+  const addRow = (e, label) => {
     const li = document.createElement('li');
-    if (e.endDate <= now) li.classList.add('past');
+    if (e.allDay) li.classList.add('task');
+    else if (e.endDate <= now) li.classList.add('past');
     else if (e.startDate <= now) li.classList.add('now');
     const t = document.createElement('span');
     t.className = 't';
-    t.textContent = hhmm(e.startDate);
+    t.textContent = label;
     const s = document.createElement('span');
     s.className = 's';
     s.textContent = e.title || 'Untitled';
     li.append(t, s);
     list.appendChild(li);
-  }
+  };
+  for (const e of agenda) addRow(e, hhmm(e.startDate));
+  for (const e of tasks) addRow(e, '☐');
 
   if (cal) {
-    $('source').textContent = cal.source === 'outlook' ? 'Outlook calendar' : 'Sample events';
+    const labels = { outlook: 'Outlook calendar', graph: 'Outlook calendar', tasks: "Today's tasks" };
+    $('source').textContent = labels[cal.source] || 'Sample events';
     $('source').title = cal.error || '';
   }
 }
+
 
 // ---- Microphone tile -------------------------------------------------------
 
